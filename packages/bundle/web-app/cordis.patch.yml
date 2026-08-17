@@ -90,9 +90,26 @@
     - id: directory-picker
       name: '@deepseek-ai/dsh-host-directory-picker-auto'
 
-    # Read-only projection of current Loader entries for trusted client RPCs.
+    # Read-only projection of current Loader entries for trusted client RPCs,
+    # plus hot enable/disable. `protected` refuses rows whose disable would
+    # brick the Web surface beyond in-page recovery (the HTTP carrier and its
+    # startup provider, the dist fallback owner, the API dispatch face, the
+    # browser transport / module table / remote assembly, and the two cordis
+    # runners).
     - id: plugin-inventory
       name: '@deepseek-ai/dsh-host-plugin-inventory'
+      config:
+        protected:
+          - webserver
+          - web-startup
+          - web-runtime
+          - api-gateway
+          - connection
+          - api-remotes
+          - modules
+          - client-runtime
+          - cordis-host-runner
+          - cordis-client-runner
 
     # The API gateway: the transport-agnostic dispatch face every client shape
     # shares. The base layer's agent-default-model service owns the default model.

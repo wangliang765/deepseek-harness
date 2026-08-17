@@ -38,6 +38,14 @@ export const PROFILES_DIR = 'profiles'
 /** The user patch layer inside a profile directory (hot-reloaded on long-lived surfaces). */
 export const PROFILE_PATCH_FILENAME = 'cordis.patch.yml'
 
+/**
+ * The managed runtime-toggles document inside a profile directory, composed as
+ * a patch layer after the profile's own layer. Written by the plugin-inventory
+ * gateway's `setEnabled`; keep the filename and document shape in sync with
+ * `PLUGIN_TOGGLES_FILENAME` in `@deepseek-ai/dsh-host-plugin-inventory`.
+ */
+export const PROFILE_TOGGLES_FILENAME = 'plugin-toggles.json'
+
 /** The bundle half of the `dsh` manifest section: what a bundle package exports. */
 export interface DshBundleManifest {
   /** The patch layer this bundle exports, relative to its package root. */
@@ -417,4 +425,37 @@ export function composeEntries(
     let index = 0
     warn(message.replace(/%C/g, () => JSON.stringify(args[index++])))
   })
+}
+
+/**
+ * Read a profile's managed runtime-toggles document and project it to a patch
+ * layer: one `disabled` override per row the plugin-inventory gateway recorded.
+ * The document is machine-written, so an absent file is an empty layer and an
+ * unreadable one is skipped with a diagnostic instead of failing boot — a
+ * corrupt toggles file must not lock the user out of every profile.
+ * @param binName - the diagnostic prefix on diagnostics.
+ * @param profileDir - the profile directory holding {@link PROFILE_TOGGLES_FILENAME}.
+ * @param warn - sink for the skipped-file diagnostic; defaults to silent.
+ * @returns the toggle patch layer (row id → `disabled`), empty when none apply.
+ */
+export function loadTogglesPatches(
+  binName: string, profileDir: string, warn: (message: string) => void = () => {},
+): PatchOptions[] {
+  const path = join(profileDir, PROFILE_TOGGLES_FILENAME)
+  if (!existsSync(path)) return []
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(readFileSync(path, 'utf8'))
+  } catch (error) {
+    warn(`${binName}: ignoring unreadable runtime toggles ${path}: ${String(error)}`)
+    return []
+  }
+  const entries = (parsed as { entries?: unknown } | null)?.entries
+  if (entries === null || typeof entries !== 'object' || Array.isArray(entries)) return []
+  const patches: PatchOptions[] = []
+  for (const [id, enabled] of Object.entries(entries as Record<string, unknown>)) {
+    if (typeof id !== 'string' || typeof enabled !== 'boolean') continue
+    patches.push({ id, disabled: !enabled })
+  }
+  return patches
 }

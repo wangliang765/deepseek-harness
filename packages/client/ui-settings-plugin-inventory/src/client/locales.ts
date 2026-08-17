@@ -20,6 +20,12 @@ export const zh = {
   active: '已挂载',
   failed: '挂载失败',
   unloading: '卸载中',
+  enable: '启用',
+  disable: '停用',
+  protectedTag: '受保护',
+  protectedTitle: '该插件受保护，无法在此启用或停用',
+  switchBusy: '正在切换…',
+  toggleFailed: '切换插件失败，已刷新列表。',
 } satisfies Record<string, string>
 
 /** Plugin inventory locale key union. */
@@ -45,4 +51,10 @@ export const en = {
   active: 'Mounted',
   failed: 'Mount failed',
   unloading: 'Unloading',
+  enable: 'Enable',
+  disable: 'Disable',
+  protectedTag: 'Protected',
+  protectedTitle: 'This plugin is protected and cannot be enabled or disabled here',
+  switchBusy: 'Toggling…',
+  toggleFailed: 'Toggling the plugin failed; the list was refreshed.',
 } satisfies Record<PluginInventoryLocaleKey, string>

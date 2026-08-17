@@ -11,6 +11,8 @@ import { join, resolve } from 'node:path'
 import {
   loadOptionalPatches,
   loadOverlayPatches,
+  loadTogglesPatches,
+  PROFILE_TOGGLES_FILENAME,
   renderConfigDump,
   type ConfigDumpLayer,
 } from '@deepseek-ai/dsh-app-boot'
@@ -36,6 +38,11 @@ export function runDumpConfig(profile: string, defaultOnly: boolean, patches: re
   if (!defaultOnly) {
     if (existsSync(loaded.patchPath)) {
       layers.push({ label: loaded.patchPath, patches: loaded.patches })
+    }
+    const togglesFile = join(loaded.dir, PROFILE_TOGGLES_FILENAME)
+    const togglesPatches = loadTogglesPatches(NAME, loaded.dir)
+    if (togglesPatches.length) {
+      layers.push({ label: togglesFile, patches: togglesPatches })
     }
     const homePatchFile = homePatchPath()
     const homePatches = loadOptionalPatches(NAME, homePatchFile)

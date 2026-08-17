@@ -13,8 +13,10 @@ import {
   healProfilesModuleFallback,
   initProfile,
   loadProfile,
+  loadTogglesPatches,
   PROFILE_PATCH_FILENAME,
   PROFILE_TEMPLATES,
+  PROFILE_TOGGLES_FILENAME,
   readProfileManifest,
   resolveBundleDir,
   resolveProfileDir,
@@ -208,6 +210,41 @@ describe('composeEntries', () => {
     expect(warnings.join('\n')).toContain('"missing"')
     // Default warn sink: skipped patches are silently dropped (boot repeats them).
     expect(composeEntries([[{ id: 'missing', config: {} }]])).toEqual([])
+  })
+})
+
+describe('loadTogglesPatches', () => {
+  it('is an empty layer when the toggles document is absent', () => {
+    expect(loadTogglesPatches('t', tmp())).toEqual([])
+  })
+
+  it('projects recorded enablement to disabled overrides', () => {
+    const dir = tmp()
+    writeFileSync(join(dir, PROFILE_TOGGLES_FILENAME), JSON.stringify({
+      entries: { 'ui-deliverables': false, 'tool-web': true },
+    }))
+    expect(loadTogglesPatches('t', dir)).toEqual([
+      { id: 'ui-deliverables', disabled: true },
+      { id: 'tool-web', disabled: false },
+    ])
+  })
+
+  it('skips rows whose recorded value is not a boolean, and non-object entries', () => {
+    const dir = tmp()
+    writeFileSync(join(dir, PROFILE_TOGGLES_FILENAME), JSON.stringify({
+      entries: { ok: false, 'not-bool': 'yes' },
+    }))
+    expect(loadTogglesPatches('t', dir)).toEqual([{ id: 'ok', disabled: true }])
+    writeFileSync(join(dir, PROFILE_TOGGLES_FILENAME), JSON.stringify({ entries: ['a'] }))
+    expect(loadTogglesPatches('t', dir)).toEqual([])
+  })
+
+  it('warns and yields nothing on an unreadable document instead of failing boot', () => {
+    const dir = tmp()
+    writeFileSync(join(dir, PROFILE_TOGGLES_FILENAME), '{not json')
+    const warnings: string[] = []
+    expect(loadTogglesPatches('t', dir, message => warnings.push(message))).toEqual([])
+    expect(warnings.join('\n')).toContain('ignoring unreadable runtime toggles')
   })
 })
 
