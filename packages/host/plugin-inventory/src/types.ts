@@ -20,20 +20,9 @@ export interface PluginInventoryEntry {
   /** Effective Loader enablement, including disabled ancestor groups. */
   readonly enabled: boolean
   readonly fiberPhase: PluginFiberPhase
-  /** True when the deployment refuses to toggle this entry (see `Config.protected`). */
-  readonly protected: boolean
 }
 
 /** Point-in-time inventory returned by the plugin inventory Remote. */
 export interface PluginInventorySnapshot {
   readonly entries: readonly PluginInventoryEntry[]
 }
-
-/** Machine-routable classifications of a rejected {@link PluginInventoryGateway.setEnabled} call. */
-export type PluginInventoryErrorCode =
-  /** The entryId does not name a current non-group Loader entry. */
-  | 'PLUGIN_ENTRY_NOT_FOUND'
-  /** The deployment protects the entry from toggling. */
-  | 'PLUGIN_PROTECTED'
-  /** The Loader rejected the enable/disable transition. */
-  | 'PLUGIN_TOGGLE_FAILED'

@@ -12,8 +12,6 @@ import css from './PluginInventorySettingsTab.module.css'
 export interface PluginInventorySettingsTabInjected {
   /** Read a current Host inventory snapshot. */
   list: () => Promise<PluginInventorySnapshot>
-  /** Hot enable/disable one entry; resolves with its post-toggle projection. */
-  setEnabled: (entryId: PluginInventoryEntry['entryId'], enabled: boolean) => Promise<PluginInventoryEntry>
 }
 
 type PluginInventoryEntry = PluginInventorySnapshot['entries'][number]
@@ -62,15 +60,13 @@ function matches(entry: PluginInventoryEntry, normalizedQuery: string): boolean 
     .some(value => value.toLocaleLowerCase().includes(normalizedQuery))
 }
 
-/** Render the current Loader inventory with hot enable/disable switches. */
-export function PluginInventorySettingsTab({ list, setEnabled, t }: PluginInventorySettingsTabProps): ReactNode {
+/** Render the read-only current Loader inventory. */
+export function PluginInventorySettingsTab({ list, t }: PluginInventorySettingsTabProps): ReactNode {
   const catalogId = useId()
   const [request, setRequest] = useState(0)
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState<PluginInventoryEntry['entryId'] | null>(null)
   const [state, setState] = useState<ViewState>({ status: 'loading' })
-  const [pendingIds, setPendingIds] = useState<ReadonlySet<PluginInventoryEntry['entryId']>>(new Set())
-  const [toggleFailed, setToggleFailed] = useState(false)
 
   useEffect(() => {
     let current = true
@@ -100,42 +96,6 @@ export function PluginInventorySettingsTab({ list, setEnabled, t }: PluginInvent
     setRequest(value => value + 1)
   }
 
-  const markPending = (entryId: PluginInventoryEntry['entryId'], pending: boolean): void => {
-    setPendingIds((current) => {
-      const next = new Set(current)
-      if (pending) next.add(entryId)
-      else next.delete(entryId)
-      return next
-    })
-  }
-
-  const toggle = (entry: PluginInventoryEntry): void => {
-    if (entry.protected || pendingIds.has(entry.entryId)) return
-    const target = !entry.enabled
-    markPending(entry.entryId, true)
-    setToggleFailed(false)
-    void setEnabled(entry.entryId, target).then(
-      (updated) => {
-        setState((current) => {
-          if (current.status !== 'ready') return current
-          return {
-            status: 'ready',
-            snapshot: {
-              entries: current.snapshot.entries.map(candidate =>
-                candidate.entryId === updated.entryId ? updated : candidate),
-            },
-          }
-        })
-        markPending(entry.entryId, false)
-      },
-      () => {
-        markPending(entry.entryId, false)
-        setToggleFailed(true)
-        retry()
-      },
-    )
-  }
-
   return (
     <div className={css.section} aria-busy={state.status === 'loading'}>
       {state.status === 'loading' ? <p className={css.status}>{t('loading')}</p> : null}
@@ -147,7 +107,6 @@ export function PluginInventorySettingsTab({ list, setEnabled, t }: PluginInvent
       ) : null}
       {state.status === 'ready' ? (
         <div className={css.catalog}>
-          {toggleFailed ? <p className={css.toggleFailed} role="alert">{t('toggleFailed')}</p> : null}
           <label className={css.search}>
             <IconSearchOutline16 aria-hidden="true" />
             <span className={css.visuallyHidden}>{t('search')}</span>
@@ -174,8 +133,6 @@ export function PluginInventorySettingsTab({ list, setEnabled, t }: PluginInvent
                 const title = moduleShortName(entry.moduleName)
                 const configuration = t(entry.enabled ? 'enabledTag' : 'disabledTag')
                 const open = expanded === entry.entryId
-                const pending = pendingIds.has(entry.entryId)
-                const action = t(entry.enabled ? 'disable' : 'enable')
                 const detailId = `${catalogId}-details-${encodeURIComponent(entry.entryId)}`
                 return (
                   <li
@@ -205,31 +162,11 @@ export function PluginInventorySettingsTab({ list, setEnabled, t }: PluginInvent
                             title={status}
                           />
                         ) : null}
-                        {entry.protected ? (
-                          <span className={css.configTag} data-protected="true" title={t('protectedTitle')}>
-                            {t('protectedTag')}
-                          </span>
-                        ) : null}
                         <span className={css.configTag} data-enabled={entry.enabled ? 'true' : 'false'}>
                           {configuration}
                         </span>
                         <IconChevronDownOutline14 className={css.chevron} size={12} aria-hidden="true" />
                       </span>
-                    </button>
-                    <button
-                      type="button"
-                      role="switch"
-                      className={css.switch}
-                      aria-checked={entry.enabled}
-                      aria-label={`${title}, ${action}`}
-                      data-enabled={entry.enabled ? 'true' : 'false'}
-                      data-protected={entry.protected ? 'true' : undefined}
-                      data-pending={pending ? 'true' : undefined}
-                      disabled={entry.protected || pending}
-                      title={entry.protected ? t('protectedTitle') : action}
-                      onClick={() => { toggle(entry) }}
-                    >
-                      <span className={css.switchKnob} aria-hidden="true" />
                     </button>
                     {open ? (
                       <div className={css.cardDetails} id={detailId}>

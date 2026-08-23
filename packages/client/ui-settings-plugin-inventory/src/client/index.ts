@@ -34,14 +34,7 @@ export function apply(ctx: ClientContext): void {
     }
     return result.value
   }
-  const setEnabled: PluginInventorySettingsTabInjected['setEnabled'] = async (entryId, enabled) => {
-    const result = await ctx.remote.pluginInventory.setEnabled(entryId, enabled)
-    if (!result.ok) {
-      throw new Error(`pluginInventory.setEnabled failed: ${result.error.code}: ${result.error.message}`)
-    }
-    return result.value
-  }
-  const injected = (): PluginInventorySettingsTabInjected => ({ list, setEnabled })
+  const injected = (): PluginInventorySettingsTabInjected => ({ list })
 
   ctx.slots.inject('settings.plugins.tab', () => ctx.slots.register({
     name: 'settings.plugins.tab',

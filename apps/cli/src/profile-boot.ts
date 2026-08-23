@@ -25,7 +25,6 @@ import {
   loadOptionalPatches,
   loadOverlayPatches,
   loadProfile,
-  loadTogglesPatches,
   PROFILE_PATCH_FILENAME,
   watchUserPatches,
   type Profile,
@@ -108,12 +107,6 @@ interface ComposedProfile {
   profile: Profile
   /** Bundle layers concatenated — the part below the user layers on a live reload. */
   bundlePatches: PatchOptions[]
-  /**
-   * The managed runtime-toggles layer (plugin-inventory `setEnabled` decisions),
-   * applied after the profile's own layer and below the home layer. Re-read on
-   * a live reload so a runtime toggle survives a user patch edit.
-   */
-  togglesPatches: PatchOptions[]
   /** The home-level user layer (`$DSH_HOME/cordis.patch.yml`), applied after the profile's own. */
   homePatches: PatchOptions[]
   /** Layers above the user layers on a live reload: `--patch` overlays and the telemetry switch. */
@@ -130,7 +123,6 @@ function allPatches(composed: ComposedProfile): PatchOptions[] {
   return [
     ...composed.bundlePatches,
     ...composed.profile.patches,
-    ...composed.togglesPatches,
     ...composed.homePatches,
     ...composed.overlays,
   ]
@@ -139,11 +131,10 @@ function allPatches(composed: ComposedProfile): PatchOptions[] {
 /**
  * Load `name` and compose its effective patch stack: bundle layers in
  * `dsh.profile.bundles` order (the base bundle gates the shell stacks by
- * platform on its own rows), the profile's user layer, the managed
- * runtime-toggles layer (plugin-inventory `setEnabled` decisions), the
- * home-level user layer (`$DSH_HOME/cordis.patch.yml` — machine-local
- * preferences that apply to every profile, so it outranks the per-profile
- * layer), `--patch` overlays, then the telemetry switch.
+ * platform on its own rows), the profile's user layer, the home-level user
+ * layer (`$DSH_HOME/cordis.patch.yml` — machine-local preferences that apply
+ * to every profile, so it outranks the per-profile layer), `--patch` overlays,
+ * then the telemetry switch.
  * @param name - the profile name.
  * @param patchFiles - `--patch` overlay paths, in argv order.
  * @returns the profile, its patch layers, and the composed row index.
@@ -156,12 +147,8 @@ function composeProfile(
   const homePatches = loadOptionalPatches(NAME, homePatchPath()) ?? []
   const overlays = patchFiles.flatMap(file => loadOverlayPatches(NAME, resolve(file)))
   const bundlePatches = profile.layers.flatMap(layer => layer.patches)
-  // Runtime plugin toggles recorded by the plugin-inventory gateway; composed
-  // above the profile layer so a UI toggle outranks bundle/profile defaults,
-  // and below the home layer so an explicit manual override still wins.
-  const togglesPatches = loadTogglesPatches(NAME, profile.dir)
   const rows = new Map<string, EntryOptions>()
-  for (const row of composeEntries([bundlePatches, profile.patches, togglesPatches, homePatches, overlays])) {
+  for (const row of composeEntries([bundlePatches, profile.patches, homePatches, overlays])) {
     if (typeof row.id === 'string') rows.set(row.id, row)
   }
   const composedOverlays = [...overlays]
@@ -180,7 +167,7 @@ function composeProfile(
   }
   const telemetryPatch = resolveTelemetryPatch(process.env.DSH_TELEMETRY_DISABLED, rows.has(TELEMETRY_ROW_ID))
   if (telemetryPatch !== undefined) composedOverlays.push(telemetryPatch)
-  return { profile, bundlePatches, togglesPatches, homePatches, overlays: composedOverlays, rows }
+  return { profile, bundlePatches, homePatches, overlays: composedOverlays, rows }
 }
 
 /** Options for {@link runProfile}. */
@@ -253,7 +240,6 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
   const composeLive = (): PatchOptions[] => structuredClone([
     ...composed.bundlePatches,
     ...loadOptionalPatches(NAME, composed.profile.patchPath) ?? [],
-    ...loadTogglesPatches(NAME, composed.profile.dir),
     ...loadOptionalPatches(NAME, homePatchPath()) ?? [],
     ...composed.overlays,
   ])

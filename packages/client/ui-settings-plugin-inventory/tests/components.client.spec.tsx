@@ -13,14 +13,10 @@ afterEach(cleanup)
 type Snapshot = Awaited<ReturnType<PluginInventorySettingsTabInjected['list']>>
 const t = ((key: PluginInventoryLocaleKey): string => en[key]) as PluginInventorySettingsTabProps['t']
 
-function props(
-  list: PluginInventorySettingsTabInjected['list'],
-  setEnabled: PluginInventorySettingsTabInjected['setEnabled'] = vi.fn(async () => SNAPSHOT.entries[0]!),
-): PluginInventorySettingsTabProps {
+function props(list: PluginInventorySettingsTabInjected['list']): PluginInventorySettingsTabProps {
   return {
     t,
     list,
-    setEnabled,
   } as PluginInventorySettingsTabProps
 }
 
@@ -127,48 +123,5 @@ describe('PluginInventorySettingsTab', () => {
     const pendingFailure = render(<PluginInventorySettingsTab {...props(() => deferredFailure.promise)} />)
     pendingFailure.unmount()
     await act(async () => { deferredFailure.reject(new Error('late failure')) })
-  })
-
-  it('toggles an entry through setEnabled and reflects the returned state', async () => {
-    const updated = { ...SNAPSHOT.entries[0]!, enabled: false, fiberPhase: null, protected: false }
-    const setEnabled = vi.fn(async () => updated)
-    render(<PluginInventorySettingsTab {...props(async () => SNAPSHOT, setEnabled)} />)
-
-    const switchEl = await screen.findByRole('switch', { name: 'hmr, Disable' })
-    expect(switchEl.getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(switchEl)
-    await waitFor(() => { expect(setEnabled).toHaveBeenCalledWith('8a1b2c3d', false) })
-    const reflected = await screen.findByRole('switch', { name: 'hmr, Enable' })
-    expect(reflected.getAttribute('aria-checked')).toBe('false')
-  })
-
-  it('disables the switch and tags a protected entry', async () => {
-    const snapshot = {
-      entries: [
-        { entryId: 'protected-row', moduleName: '@fixture/protected-name', enabled: true, fiberPhase: 'active', protected: true },
-      ],
-    } as unknown as Snapshot
-    const setEnabled = vi.fn()
-    render(<PluginInventorySettingsTab {...props(async () => snapshot, setEnabled)} />)
-
-    const switchEl = await screen.findByRole('switch')
-    expect((switchEl as HTMLButtonElement).disabled).toBe(true)
-    expect(switchEl.getAttribute('data-protected')).toBe('true')
-    expect(screen.getByText(en.protectedTag)).toBeTruthy()
-    fireEvent.click(switchEl)
-    expect(setEnabled).not.toHaveBeenCalled()
-  })
-
-  it('surfaces a toggle failure and resyncs the inventory', async () => {
-    const setEnabled = vi.fn(async () => { throw new Error('protected by deployment') })
-    const list = vi.fn(async () => SNAPSHOT)
-    render(<PluginInventorySettingsTab {...props(list, setEnabled)} />)
-
-    const switchEl = await screen.findByRole('switch', { name: 'hmr, Disable' })
-    fireEvent.click(switchEl)
-    await waitFor(() => { expect(setEnabled).toHaveBeenCalledOnce() })
-    expect((await screen.findByRole('alert')).textContent).toBe(en.toggleFailed)
-    expect(screen.queryByText('protected by deployment')).toBeNull()
-    await waitFor(() => { expect(list).toHaveBeenCalledTimes(2) })
   })
 })
