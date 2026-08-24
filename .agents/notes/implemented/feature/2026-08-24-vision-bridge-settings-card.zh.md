@@ -1,8 +1,8 @@
 # Agent Note: 视觉桥接的设置卡片
 
-[English](2026-08-24-vision-bridge-settings-card.md) | 中文
-
 Status: implemented
+
+[English](2026-08-24-vision-bridge-settings-card.md) | 中文
 
 ## Problem
 

@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-vision-bridge/README.md
-README.md: 378a5b0a689ced0dc4bc2be0223b8e4d66b30707
+README.md: d339683d81391cbdbd4e3a4d0e825095b837f9fe
 README.zh.md: 7816ad1f5c71474a7d9c9846a02a19b24e238981

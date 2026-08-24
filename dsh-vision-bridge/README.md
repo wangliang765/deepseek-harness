@@ -1,19 +1,21 @@
 # dsh-vision-bridge
 
-DeepSeek Harness 工具插件：给**纯文本模型一双眼睛**。注册 `analyze_image(file_path, prompt?)` 工具——把图片文件交给配置的视觉路由做一次性分析，**只把文字结论写回上下文**。
+English | [中文](README.zh.md)
 
-文本模型的工作流由此变为：发现需要看图 → 调 `analyze_image` 附带具体问题 → 拿到文字描述继续推理。会话日志里不产生任何图像块，纯文本路由零风险。
+DeepSeek Harness tool plugin: gives a **text-only model eyes**. Registers `analyze_image(file_path, prompt?)` — hands an image file to the configured vision route for one-shot analysis and **writes only the textual conclusion back into context**.
 
-## 与原生视觉的区别
+The text model's workflow becomes: notice it needs to see → call `analyze_image` with a specific question → keep reasoning over the returned description. No image blocks ever enter the session log, so text-only routes stay risk-free.
 
-- 原生方式（目录勾视觉 / 选官方视觉模型）：模型直接看图，适合"这个会话本来就要多模态"
-- 本插件：主脑保持文本模型不动，按需单张委托，适合"偶尔碰到截图/图表"
+## Versus native vision
 
-## 后端配置
+- Native (ticking vision in the catalog / selecting an official vision model): the model looks at images directly — right when a session is multimodal throughout.
+- This plugin: the main brain stays a text model and delegates one image at a time — right when screenshots or charts show up only occasionally.
 
-默认指向官方视觉路由（`deepseek-official` / `deepseek-v4-flash-vision-exp`），**零配置可用**——前提是该模型在 Models 页勾了视觉（或用默认目录自带的声明）。
+## Backend configuration
 
-可在 `dsh-vision-bridge` 设置节热切换任意已注册路由：
+Defaults to the official vision route (`deepseek-official` / `deepseek-v4-flash-vision-exp`) and works **zero-config** — provided that model declares image input (the shipped default catalog does; hand-added rows tick vision on the Models page).
+
+Any registered route can be hot-switched through the `dsh-vision-bridge` settings section (the Plugins page's Vision bridge card edits exactly these fields):
 
 ```yaml
 backendProvider: deepseek-official
@@ -21,7 +23,7 @@ backendModel: deepseek-v4-flash-vision-exp
 prompt: 请描述这张图片的关键内容。
 ```
 
-## 已知边界
+## Known boundaries
 
-- 只接受磁盘路径（PNG/JPEG/WebP/GIF）；聊天框粘贴的图片走附件通道，暂不在参数范围内
-- 分析质量取决于所选后端；后端未声明视觉时工具以 `UNSUPPORTED_CONTENT` 明确拒绝并指路 Models 页
+- Accepts disk paths only (PNG/JPEG/WebP/GIF); images pasted into the composer travel the attachment channel and are outside this tool's parameters for now.
+- Analysis quality is whatever the chosen backend delivers; a backend without declared image input makes the tool refuse with `UNSUPPORTED_CONTENT`, pointing at the Models page.

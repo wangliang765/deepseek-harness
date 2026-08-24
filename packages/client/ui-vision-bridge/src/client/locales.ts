@@ -7,8 +7,10 @@ export const en = {
   promptPlaceholder: 'Used when analyze_image is called without a specific question.',
 } as const
 
+/** Dictionary namespace owned by this plugin's card copy. */
 export type VisionBridgeLocaleKey = keyof typeof en
 
+/** Chinese strings (same keys as {@link en}). */
 export const zh: { [Key in VisionBridgeLocaleKey]: string } = {
   section: '视觉桥接',
   backendProvider: '后端路由',

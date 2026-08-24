@@ -36,8 +36,8 @@ function renderCard(state: VisionBridgeCardState, commit = vi.fn()) {
 describe('VisionBridgeCard', () => {
   it('shows inherited values as placeholders and overrides as values', () => {
     renderCard(state())
-    expect((screen.getByLabelText(en.backendModel) as HTMLInputElement).value).toBe('my-model')
-    expect((screen.getByLabelText(en.backendProvider) as HTMLInputElement).value).toBe('')
+    expect(screen.getByLabelText(en.backendModel)).toHaveProperty('value', 'my-model')
+    expect(screen.getByLabelText(en.backendProvider)).toHaveProperty('value', '')
     expect(screen.getByLabelText(en.backendProvider)).toHaveProperty('placeholder', '')
   })
 

@@ -8,11 +8,11 @@ The card claims the `settings.plugin.item` slot key `dsh-vision-bridge` and is d
 
 ## Model Experience
 
-None — this package renders configuration UI and reaches no model request.
+None, as the section renders a browser configuration UI; nothing here reaches a model request.
 
 #### KV Cache effect
 
-None.
+None; this package neither assembles nor sends a provider request.
 
 ## Known Limitations and Deferred Work
 

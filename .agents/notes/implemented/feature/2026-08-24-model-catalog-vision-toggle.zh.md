@@ -1,8 +1,8 @@
 # Agent Note: 模型目录的视觉开关
 
-[English](2026-08-24-model-catalog-vision-toggle.md) | 中文
-
 Status: implemented
+
+[English](2026-08-24-model-catalog-vision-toggle.md) | 中文
 
 ## Problem
 

@@ -573,6 +573,52 @@ describe('provider profile lifecycle', () => {
     })
   })
 
+  it('prefers the model-level reasoning default over the route default when both are set', async () => {
+    vi.stubEnv('PI_TEST_KEY', 'test-key')
+    const server = await mockServer([{ events: textEvents }])
+    const ctx = new Context()
+    await ctx.plugin(LlmRuntime)
+    await ctx.plugin(LlmPiAi, {
+      providers: {
+        'acme-gateway': {
+          apiKeyEnv: 'PI_TEST_KEY',
+          api: 'openai-completions',
+          baseURL: `${server.url}/v1`,
+          reasoning: 'low',
+          models: [
+            {
+              id: 'acme-think',
+              contextWindow: 65_536,
+              maxTokens: 4096,
+              reasoningEfforts: { off: null, low: 'low', high: 'high' },
+              reasoning: 'high',
+            },
+            {
+              id: 'acme-plain',
+              contextWindow: 65_536,
+              maxTokens: 4096,
+              reasoningEfforts: { off: null, low: 'low' },
+            },
+          ],
+        },
+      },
+    })
+
+    // Describing takes the model's own default; a model with none falls back
+    // to the route's.
+    await expect(ctx.llm.resolveModelInfo('acme-gateway', 'acme-think'))
+      .resolves.toMatchObject({ reasoning: { defaultEffort: ReasoningEffortId('high') } })
+    await expect(ctx.llm.resolveModelInfo('acme-gateway', 'acme-plain'))
+      .resolves.toMatchObject({ reasoning: { defaultEffort: ReasoningEffortId('low') } })
+
+    // The request path resolves through the same precedence when the call
+    // names no effort of its own.
+    await assemble(ctx, { provider: 'acme-gateway', model: 'acme-think', messages: [] })
+    expect(server.requests[0]).toMatchObject({ reasoning_effort: 'high' })
+    await assemble(ctx, { provider: 'acme-gateway', model: 'acme-plain', messages: [] })
+    expect(server.requests[1]).toMatchObject({ reasoning_effort: 'low' })
+  })
+
   it('sends the declared wire spelling and refuses undeclared levels before network I/O', async () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }])

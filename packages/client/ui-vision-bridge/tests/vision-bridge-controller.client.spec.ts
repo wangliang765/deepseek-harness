@@ -19,8 +19,8 @@ function fakeScope(initial: Partial<VisionBridgeSettings> = {}, over: Partial<Se
   const scope: SettingsScope<VisionBridgeSettings> = {
     getSnapshot: () => snapshot,
     subscribe: () => () => {},
-    set: set as unknown as SettingsScope<VisionBridgeSettings>['set'],
-    unset: unset as unknown as SettingsScope<VisionBridgeSettings>['unset'],
+    set,
+    unset,
   }
   return { scope, set, unset }
 }
@@ -50,7 +50,7 @@ describe('VisionBridgeCardController', () => {
     const fake = fakeScope({ prompt: 'x' })
     const controller = new VisionBridgeCardController(fake.scope)
     controller.inject().actions.commit('prompt', '   ')
-    await vi.waitFor(() => expect(fake.unset).toHaveBeenCalledWith('prompt'))
+    await vi.waitFor(() => { expect(fake.unset).toHaveBeenCalledWith('prompt') })
     expect(fake.set).not.toHaveBeenCalled()
   })
 
@@ -58,7 +58,7 @@ describe('VisionBridgeCardController', () => {
     const fake = fakeScope()
     const controller = new VisionBridgeCardController(fake.scope)
     controller.inject().actions.commit('backendModel', ' my-model ')
-    await vi.waitFor(() => expect(fake.set).toHaveBeenCalledWith('backendModel', 'my-model'))
+    await vi.waitFor(() => { expect(fake.set).toHaveBeenCalledWith('backendModel', 'my-model') })
     expect(fake.unset).not.toHaveBeenCalled()
   })
 })

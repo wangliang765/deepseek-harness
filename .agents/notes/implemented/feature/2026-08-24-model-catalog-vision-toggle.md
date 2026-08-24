@@ -1,8 +1,8 @@
 # Agent Note: Model catalog vision toggle
 
-English | [中文](2026-08-24-model-catalog-vision-toggle.zh.md)
-
 Status: implemented
+
+English | [中文](2026-08-24-model-catalog-vision-toggle.zh.md)
 
 ## Problem
 

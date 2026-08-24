@@ -349,7 +349,7 @@ export function DeepSeekModelsEditor(props: DeepSeekModelsEditorProps): ReactNod
                         disabled={props.disabled}
                         label={props.t('modelVision')}
                         hint={props.t('modelVisionHint')}
-                        onToggle={next => update(index, 'inputModalities', next ? ['text', 'image'] : undefined)}
+                        onToggle={(next) => { update(index, 'inputModalities', next ? ['text', 'image'] : undefined) }}
                       />
                     </div>
                   )

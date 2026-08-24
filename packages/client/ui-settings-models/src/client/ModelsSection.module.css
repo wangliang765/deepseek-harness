@@ -518,6 +518,23 @@
   line-height: 18px;
 }
 
+/* The thinking-level checkbox row of one model entry: compact labeled
+   checkboxes that read as the stored map's keys. */
+.effortChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.effortChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .modelEmpty {
   padding: 12px;
   border: 1px dashed var(--dsw-alias-border-l3);

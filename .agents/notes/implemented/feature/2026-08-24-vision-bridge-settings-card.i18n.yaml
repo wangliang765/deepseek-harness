@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-24-vision-bridge-settings-card.md
-2026-08-24-vision-bridge-settings-card.md: 6479fb1b1addebf5f4ab4ab8226feea44b538484
-2026-08-24-vision-bridge-settings-card.zh.md: aa3765a05ea2f01349b9dfdceddbff6a4bebbbf0
+2026-08-24-vision-bridge-settings-card.md: 8278de11405bbe6597313ffcdb0930d7c5298e6e
+2026-08-24-vision-bridge-settings-card.zh.md: 8c0249afcc318e017423038b85565877fa6845c0

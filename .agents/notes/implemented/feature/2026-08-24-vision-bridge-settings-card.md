@@ -1,8 +1,8 @@
 # Agent Note: Vision bridge settings card
 
-English | [中文](2026-08-24-vision-bridge-settings-card.zh.md)
-
 Status: implemented
+
+English | [中文](2026-08-24-vision-bridge-settings-card.zh.md)
 
 ## Problem
 

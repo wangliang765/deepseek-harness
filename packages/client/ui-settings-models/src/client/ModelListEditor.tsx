@@ -24,6 +24,7 @@ import { messageOf } from './store.ts'
 import type { en } from './locales.ts'
 import styles from './ModelsSection.module.css'
 import { VisionToggle, declaresVision } from './VisionToggle.tsx'
+import { ReasoningEffortField } from './ReasoningEffortField.tsx'
 
 /**
  * One configured model row. Structurally open, exactly like the DeepSeek
@@ -435,7 +436,16 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
                   disabled={disabled}
                   label={t('modelVision')}
                   hint={t('modelVisionHint')}
-                  onToggle={next => patch(index, { input: next ? ['text', 'image'] : undefined })}
+                  onToggle={(next) => { patch(index, { input: next ? ['text', 'image'] : undefined }) }}
+                />
+                <ReasoningEffortField
+                  efforts={model['reasoningEfforts']}
+                  defaultLevel={textOf(model, 'reasoning') || undefined}
+                  disabled={disabled}
+                  label={t('modelReasoning')}
+                  hint={t('modelReasoningHint')}
+                  defaultLabel={t('modelReasoningDefault')}
+                  onPatch={(next) => { patch(index, next) }}
                 />
               </div>
             )
