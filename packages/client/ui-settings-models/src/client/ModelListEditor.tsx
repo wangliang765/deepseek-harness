@@ -23,6 +23,7 @@ import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
 import { messageOf } from './store.ts'
 import type { en } from './locales.ts'
 import styles from './ModelsSection.module.css'
+import { VisionToggle, declaresVision } from './VisionToggle.tsx'
 
 /**
  * One configured model row. Structurally open, exactly like the DeepSeek
@@ -210,7 +211,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
     })
   }
 
-  const patch = (index: number, next: Record<string, string | number | undefined>): void => {
+  const patch = (index: number, next: Record<string, unknown>): void => {
     onChange(models.map((model, at) => {
       if (at !== index) return model
       // Rebuilt rather than spread over: an emptied optional field has to leave
@@ -429,6 +430,13 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
                     onChange={(event) => { editCapacity(index, 'maxTokens', event.target.value) }}
                   />
                 </label>
+                <VisionToggle
+                  vision={declaresVision(model['input'])}
+                  disabled={disabled}
+                  label={t('modelVision')}
+                  hint={t('modelVisionHint')}
+                  onToggle={next => patch(index, { input: next ? ['text', 'image'] : undefined })}
+                />
               </div>
             )
             : null}

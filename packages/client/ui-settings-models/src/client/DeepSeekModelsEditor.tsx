@@ -12,12 +12,13 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { en } from './locales.ts'
 import styles from './ModelsSection.module.css'
+import { VisionToggle, declaresVision } from './VisionToggle.tsx'
 
 /** One catalog entry kept structurally open so hidden or future fields survive an edit. */
 export type DeepSeekModelDraft = Record<string, unknown>
 
 /** The catalog fields this editor writes. */
-type CatalogField = 'id' | 'name' | 'contextWindow' | 'maxTokens'
+type CatalogField = 'id' | 'name' | 'contextWindow' | 'maxTokens' | 'inputModalities'
 
 /** The two token counts edited as K/M-suffixed text behind a row's disclosure. */
 type CapacityField = 'contextWindow' | 'maxTokens'
@@ -343,6 +344,13 @@ export function DeepSeekModelsEditor(props: DeepSeekModelsEditorProps): ReactNod
                     <div className={styles['modelAdvanced']}>
                       {capacityField(model, index, 'contextWindow', props.defaultContextWindow)}
                       {capacityField(model, index, 'maxTokens', props.defaultMaxTokens)}
+                      <VisionToggle
+                        vision={declaresVision(model['inputModalities'])}
+                        disabled={props.disabled}
+                        label={props.t('modelVision')}
+                        hint={props.t('modelVisionHint')}
+                        onToggle={next => update(index, 'inputModalities', next ? ['text', 'image'] : undefined)}
+                      />
                     </div>
                   )
                   : null}
