@@ -1,0 +1,9 @@
+# dsh-vision-gateway bundle layer: inserts the vision-gateway provider route
+# into whatever composition installs this bundle. Connection facts (baseURL,
+# models catalog, apiKeyEnv) layer over this entry from the `vision-gateway`
+# user-settings section at runtime (the web Models page writes it); a later
+# layer may also restate this row by id to change the entry config — a patch
+# replaces the whole `config`, so restate every key.
+- insert:
+    - id: vision-gateway
+      name: dsh-vision-gateway
