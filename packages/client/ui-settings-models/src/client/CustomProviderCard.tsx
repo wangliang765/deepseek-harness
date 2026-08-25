@@ -19,7 +19,11 @@
  * one provider disagree about it. Each model row's own thinking-level field
  * (levels plus that row's default) is where this is set instead; the route's
  * `reasoning` profile field stays hand-written for deployments that want one
- * route-wide default.
+ * route-wide default. What the card does offer beside the protocol are the two
+ * thinking-related gateway switches (`supportsDeveloperRole`,
+ * `supportsReasoningEffort`) — route-level wire compatibility, not capability,
+ * and exactly what a gateway that rejects either needs checked at creation
+ * time rather than discovered from a failed first request.
  */
 
 import { useState } from 'react'
@@ -30,7 +34,8 @@ import { EditorFooter } from './EditorFooter.tsx'
 import { validateDeepSeekModels } from './DeepSeekModelsEditor.tsx'
 import { ModelListEditor } from './ModelListEditor.tsx'
 import type { ModelDraft } from './ModelListEditor.tsx'
-import { deriveKeyRef, messageOf } from './store.ts'
+import { RouteCompatToggle } from './RouteCompatToggle.tsx'
+import { compatApplies, deriveKeyRef, messageOf } from './store.ts'
 import type { en } from './locales.ts'
 import styles from './ModelsSection.module.css'
 
@@ -85,6 +90,11 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   const [protocol, setProtocol] = useState(protocols[0] ?? '')
   const [keyDraft, setKeyDraft] = useState('')
   const [models, setModels] = useState<readonly ModelDraft[]>([])
+  // The two gateway switches, checked = store the disabling `false`. They are
+  // plain booleans rather than draft paths because the card writes one whole
+  // profile at create time; the compat dict is built from them there.
+  const [noDeveloperRole, setNoDeveloperRole] = useState(false)
+  const [noReasoningEffort, setNoReasoningEffort] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | undefined>(undefined)
   /**
@@ -134,6 +144,17 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
     const keyRef = deriveKeyRef(route)
     const storesKey = keyValue.length > 0
     if (!committed) {
+      // Only switches the chosen protocol can carry are built in, so flipping
+      // the select after checking one can never write a field the adapter
+      // would refuse or silently skip.
+      const compat = {
+        ...(noDeveloperRole && compatApplies(protocol, 'supportsDeveloperRole')
+          ? { supportsDeveloperRole: false }
+          : {}),
+        ...(noReasoningEffort && compatApplies(protocol, 'supportsReasoningEffort')
+          ? { supportsReasoningEffort: false }
+          : {}),
+      }
       const profile = {
         ...displayName.length === 0 ? {} : { displayName },
         // The profile names the conventional reference only when this card is
@@ -143,6 +164,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
         ...storesKey ? { apiKeyEnv: keyRef } : {},
         api: protocol,
         baseURL,
+        ...(Object.keys(compat).length > 0 ? { compat } : {}),
         models: models.map(model => ({ ...model })),
       }
       const response = await api.settings.mutate({
@@ -246,6 +268,31 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
           {protocols.map(choice => <option key={choice} value={choice}>{choice}</option>)}
         </select>
       </div>
+      {/* The same two gateway switches the editor fold carries, gated on the
+          protocol chosen above so an anthropic-protocol route is never offered
+          a switch its adapter cannot read. */}
+      {compatApplies(protocol, 'supportsDeveloperRole')
+        ? (
+          <RouteCompatToggle
+            off={noDeveloperRole}
+            disabled={profileDisabled}
+            label={t('compatDeveloperRole')}
+            hint={t('compatDeveloperRoleHint')}
+            onToggle={setNoDeveloperRole}
+          />
+        )
+        : null}
+      {compatApplies(protocol, 'supportsReasoningEffort')
+        ? (
+          <RouteCompatToggle
+            off={noReasoningEffort}
+            disabled={profileDisabled}
+            label={t('compatReasoningEffort')}
+            hint={t('compatReasoningEffortHint')}
+            onToggle={setNoReasoningEffort}
+          />
+        )
+        : null}
       <div className={styles['field']}>
         <span className={styles['fieldLabel']}>{t('keyInput')}</span>
         <input

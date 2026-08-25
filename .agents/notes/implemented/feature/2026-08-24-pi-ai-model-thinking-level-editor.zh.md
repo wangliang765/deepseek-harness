@@ -26,4 +26,4 @@ Host schema 里也不存在按模型默认值：唯一的默认旋钮是路由�
 
 ## 后果
 
-思考强度从此可以在模型页一站式配完：声明档位、选定默认，下一次加载时对话框的推理等级选择器随之出现，Host 侧除 schema 扩展外零改动。遗留的默认值按设计静默退化——描述退化、请求拒绝——因此调整档位列表绝不会困死一条路由。[[2026-08-12-pi-ai-route-default-input-modalities]] 中「没有配置界面编辑 profile 扩展字段」的立场进一步收窄：`input`、`reasoningEfforts`、`reasoning` 如今都有了精选编辑器，留给 settings 文档的只剩 `compat`、`thinkingBudgets` 与 `headers`。
+思考强度从此可以在模型页一站式配完：声明档位、选定默认，下一次加载时对话框的推理等级选择器随之出现，Host 侧除 schema 扩展外零改动。遗留的默认值按设计静默退化——描述退化、请求拒绝——因此调整档位列表绝不会困死一条路由。[[2026-08-12-pi-ai-route-default-input-modalities]] 中「没有配置界面编辑 profile 扩展字段」的立场进一步收窄：`input`、`reasoningEfforts`、`reasoning` 如今都有了精选编辑器，[[2026-08-25-models-page-gateway-compat-switches]] 也精选了两个与思考相关的 `compat` 开关，settings 文档领域只剩其余的 `compat` 字段、`thinkingBudgets` 与 `headers`。

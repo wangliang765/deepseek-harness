@@ -10,13 +10,17 @@
  * both families, DeepSeek's id/name/context-window model catalog, and the
  * display name and wire protocol of a pi-ai route the adapter does not ship —
  * the two fields the create card asked that route for, editable here for the
- * same reason).
+ * same reason; pi-ai routes additionally carry the two thinking-related
+ * gateway switches, `supportsDeveloperRole` and `supportsReasoningEffort`,
+ * whose disabling overrides are exactly what declaring per-model thinking
+ * levels makes a rejecting gateway need).
  * Reasoning effort is deliberately absent: it is a per-MODEL capability, and
  * the models under one provider disagree about it, so a provider-scoped
  * control can only be set to a value some of them reject. The composer's
  * model picker offers each model its own levels; `settings.yaml` keeps the
- * profile field for a deployment that knows its route. Everything else stays
- * owned by `settings.yaml`. Profile edits land as minimal `settings.mutate`
+ * profile field for a deployment that knows its route. Every other
+ * wire-compatibility switch stays owned by `settings.yaml`. Profile edits land
+ * as minimal `settings.mutate`
  * path ops against the stored section — the card names only the fields it can
  * see instead of rebuilding the whole subtree from a partial descriptor.
  */
@@ -30,7 +34,9 @@ import {
 import { apiKeyFailure } from './apiKey.ts'
 import { EditorFooter } from './EditorFooter.tsx'
 import { ModelListEditor } from './ModelListEditor.tsx'
-import { deriveKeyRef, messageOf, protocolChoices } from './store.ts'
+import { RouteCompatToggle } from './RouteCompatToggle.tsx'
+import { compatApplies, deriveKeyRef, messageOf, protocolChoices } from './store.ts'
+import type { RouteCompatField } from './store.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
 import styles from './ModelsSection.module.css'
@@ -210,6 +216,30 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     setDraft(current => value === undefined
       ? schema.deletePath(current, [key])
       : schema.setPath(current, [key], value))
+  }
+
+  /** The route-level gateway switches this card offers, keyed by field name. */
+  /**
+   * Whether a switch's disabling override is stored. Reading `=== false` —
+   * rather than truthiness — keeps a hand-written `true` from rendering as if
+   * this page's checked state stored it.
+   */
+  const compatOff = (key: RouteCompatField): boolean =>
+    schema.getPath(draft, ['compat', key]) === false
+  /**
+   * Store or withdraw one override. An unchecked switch deletes its key, and
+   * a `compat` left empty is dropped with it — an empty dict states nothing,
+   * which is exactly what the absent field does.
+   */
+  const setCompatOff = (key: RouteCompatField, off: boolean): void => {
+    setDraft((current) => {
+      let next = off ? schema.setPath(current, ['compat', key], false) : schema.deletePath(current, ['compat', key])
+      const compat = schema.getPath(next, ['compat'])
+      if (typeof compat === 'object' && compat !== null && Object.keys(compat).length === 0) {
+        next = schema.deletePath(next, ['compat'])
+      }
+      return next
+    })
   }
 
   // The model list is validated by the same per-row checker for both families,
@@ -456,6 +486,33 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     {protocols.map(choice => <option key={choice} value={choice}>{choice}</option>)}
                   </select>
                 </div>
+              )
+              : null}
+            {/* The two thinking-related gateway switches: declaring thinking
+                levels is what makes a model reasoning-capable, which is what
+                makes pi-ai reach for the `developer` role and the
+                `reasoning_effort` field. Checked stores `false`; unchecked
+                stores nothing, leaving endpoint detection in force. */}
+            {family === 'pi-ai' && compatApplies(probeApi, 'supportsDeveloperRole')
+              ? (
+                <RouteCompatToggle
+                  off={compatOff('supportsDeveloperRole')}
+                  disabled={disabled}
+                  label={t('compatDeveloperRole')}
+                  hint={t('compatDeveloperRoleHint')}
+                  onToggle={(next) => { setCompatOff('supportsDeveloperRole', next) }}
+                />
+              )
+              : null}
+            {family === 'pi-ai' && compatApplies(probeApi, 'supportsReasoningEffort')
+              ? (
+                <RouteCompatToggle
+                  off={compatOff('supportsReasoningEffort')}
+                  disabled={disabled}
+                  label={t('compatReasoningEffort')}
+                  hint={t('compatReasoningEffortHint')}
+                  onToggle={(next) => { setCompatOff('supportsReasoningEffort', next) }}
+                />
               )
               : null}
             {/* Both families edit the same rows through the same contract; only

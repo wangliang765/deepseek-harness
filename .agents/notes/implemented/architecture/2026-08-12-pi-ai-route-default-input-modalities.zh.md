@@ -22,7 +22,7 @@ Harness 把缺失的模态当作否定能力，并有三个准入点在构造任
 
 **条目的空列表与缺省同义；路由的空列表则被拒绝。** `[]` 描述的是一个什么都不接受、无法服务任何请求的模型，因此不作答，解析继续往下走。这个读法不是修辞：配置 schema 会为缺省数组物化出 `[]`，把它当作“什么都不接受”，会悄悄剥掉 `models` 列表恰好点到的每一个 catalog 视觉模型的图片能力。而路由值下面没有可以代为作答的层级，因此它的空列表在写入处即被拒绝。路由的 `models` 列表出于同样的理由，早已用同一种方式解析缺省与空。
 
-**精选覆盖面止步于模型列表编辑器声明过的字段。** 引入时 `input` 和 `compat`、`reasoningEfforts`、`thinkingBudgets`、`headers` 一样是 settings 文档字段；此后它获得了精选编辑器——视觉勾选框（[[2026-08-24-model-catalog-vision-toggle]]）——`reasoningEfforts` 与按模型默认档位（`reasoning`）同样如此（[[2026-08-24-pi-ai-model-thinking-level-editor]]），留给 settings 文档的只剩 `compat`、`thinkingBudgets` 与 `headers`。这不会带来持久代价，因为那张卡片本来就是按“承载自己并不编辑的字段”建造的：它的行 patch 会先展开已存储的行再应用改动，而采纳候选时已有行优先于重新发现的候选，因此手写的值在两条路径上都能存活。
+**精选覆盖面止步于模型列表编辑器声明过的字段。** 引入时 `input` 和 `compat`、`reasoningEfforts`、`thinkingBudgets`、`headers` 一样是 settings 文档字段；此后它获得了精选编辑器——视觉勾选框（[[2026-08-24-model-catalog-vision-toggle]]）——`reasoningEfforts` 与按模型默认档位（`reasoning`）同样如此（[[2026-08-24-pi-ai-model-thinking-level-editor]]），两个与思考相关的 `compat` 开关也是（[[2026-08-25-models-page-gateway-compat-switches]]），留给 settings 文档的只剩其余 `compat` 字段、`thinkingBudgets` 与 `headers`。这不会带来持久代价，因为那张卡片本来就是按“承载自己并不编辑的字段”建造的：它的行 patch 会先展开已存储的行再应用改动，而采纳候选时已有行优先于重新发现的候选，因此手写的值在两条路径上都能存活。
 
 DeepSeek 直接适配器拥有独立的精确模型目录。支持视觉的条目声明图片输入，纯文本模型和未列出的透传 ID 保持纯文本。
 

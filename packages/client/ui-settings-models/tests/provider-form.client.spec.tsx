@@ -12,6 +12,7 @@ import { formatCapacity, parseCapacity } from '../src/client/DeepSeekModelsEdito
 import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
 import { ModelsSettingsStore, deriveKeyRef, protocolChoices } from '../src/client/store.ts'
 import { en } from '../src/client/locales.ts'
+import styles from '../src/client/ModelsSection.module.css'
 import { settingsSchema } from './settings-schema.client.ts'
 
 afterEach(cleanup)
@@ -34,6 +35,10 @@ const PiAiConfig = Schema.object({
       contextWindow: Schema.number(),
       maxTokens: Schema.number(),
     })),
+    compat: Schema.object({
+      supportsDeveloperRole: Schema.boolean(),
+      supportsReasoningEffort: Schema.boolean(),
+    }),
     reasoning: Schema.union(['off', 'high']),
   })),
 })
@@ -480,7 +485,10 @@ describe('endpoint interrogation', () => {
     fireEvent.click(screen.getByText(en.fetchModels))
     await screen.findByText(en.fetchTitle)
     // The already-configured row starts unchecked; the new one starts checked.
-    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
+    // Scoped to the dialog: the card's gateway switches are checkboxes too.
+    const dialog = document.querySelector(`.${styles['fetchDialog']}`)
+    if (dialog === null) throw new Error('no fetch dialog')
+    const boxes = [...dialog.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
     expect(boxes.map(box => box.checked)).toEqual([false, true])
     fireEvent.click(screen.getByText(en.fetchAdopt))
 
@@ -746,15 +754,19 @@ describe('hand-declared providers', () => {
 
     mountCard()
     fireEvent.change(screen.getByLabelText(en.customRoute), { target: { value: 'acme' } })
-    expect(fields()).toEqual([en.customRoute, en.customDisplayName, en.baseUrl, en.customApi, en.keyInput])
+    // The two gateway switches sit between the protocol and the key: the
+    // default protocol (openai-completions) can carry both.
+    expect(fields()).toEqual([en.customRoute, en.customDisplayName, en.baseUrl, en.customApi,
+      en.compatDeveloperRole, en.compatReasoningEffort, en.keyInput])
     cleanup()
 
     // A shipped route's models each carry their own protocol, so its editor
-    // offers no route-level protocol to override them with.
+    // offers no route-level protocol to override them with. With no route
+    // protocol named, only the switch every OpenAI-family model reads shows.
     await mountSection({ providers: { openai: { apiKeyEnv: 'OPENAI_API_KEY' } } })
     openEditor('openai')
     fireEvent.click(screen.getByText(en.customized))
-    expect(fields()).toEqual([en.keyInput, en.baseUrl])
+    expect(fields()).toEqual([en.keyInput, en.baseUrl, en.compatDeveloperRole])
     cleanup()
 
     // A hand-declared route named its own protocol at creation, so editing it
@@ -764,7 +776,8 @@ describe('hand-declared providers', () => {
       declaredRoutes: ['acme-gateway'],
     })
     openEditor('acme-gateway')
-    expect(fields()).toEqual([en.keyInput, en.customDisplayName, en.baseUrl, en.customApi])
+    expect(fields()).toEqual([en.keyInput, en.customDisplayName, en.baseUrl, en.customApi,
+      en.compatDeveloperRole, en.compatReasoningEffort])
   })
 
   it('renames a declared route and falls back to its id when the name is cleared', async () => {
@@ -1286,6 +1299,103 @@ describe('hand-declared providers', () => {
 
     await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
     expect(set).not.toHaveBeenCalled()
+  })
+
+  it('stores the checked gateway switches in the created profile', async () => {
+    const { mutate } = mountCard()
+
+    fireEvent.change(screen.getByLabelText(en.customRoute), { target: { value: 'acme-gateway' } })
+    fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'https://gateway.acme.example/v1' } })
+    fireEvent.click(screen.getByLabelText(en.compatDeveloperRole))
+    fireEvent.click(screen.getByLabelText(en.compatReasoningEffort))
+    fireEvent.click(screen.getByRole('button', { name: en.addModel }))
+    fireEvent.change(screen.getByLabelText(`${en.modelId} 1`), { target: { value: 'acme-large' } })
+    fireEvent.click(screen.getByText(en.create))
+
+    await waitFor(() => { expect(mutate).toHaveBeenCalled() })
+    // An unchecked pair of switches writes no compat at all — the default
+    // posture leaves pi-ai's own endpoint detection in force.
+    expect(firstMutate(mutate).ops[0]?.value).toMatchObject({
+      compat: { supportsDeveloperRole: false, supportsReasoningEffort: false },
+    })
+  })
+
+  it('offers a switch only when the chosen protocol can carry it', () => {
+    mountCard()
+    fireEvent.change(screen.getByLabelText(en.customRoute), { target: { value: 'acme' } })
+    const pick = screen.getByLabelText<HTMLSelectElement>(en.customApi)
+    // Responses keeps the role switch and drops the effort one.
+    fireEvent.change(pick, { target: { value: 'openai-responses' } })
+    expect(screen.queryByLabelText(en.compatDeveloperRole)).not.toBeNull()
+    expect(screen.queryByLabelText(en.compatReasoningEffort)).toBeNull()
+    // An anthropic-protocol route reads neither.
+    fireEvent.change(pick, { target: { value: 'anthropic-messages' } })
+    expect(screen.queryByLabelText(en.compatDeveloperRole)).toBeNull()
+  })
+})
+
+describe('gateway compatibility switches', () => {
+  it('renders a stored false as checked and stores one dict op for both switches', async () => {
+    const { mutate } = await mountSection({
+      providers: {
+        'acme-gateway': {
+          api: 'openai-completions',
+          baseURL: 'https://acme.test/v1',
+          compat: { supportsDeveloperRole: false },
+        },
+      },
+      declaredRoutes: ['acme-gateway'],
+    })
+    openEditor('acme-gateway')
+
+    // Reading `=== false` keeps a hand-written `true` from rendering as if
+    // this page's checked state had stored it.
+    expect(screen.getByLabelText<HTMLInputElement>(en.compatDeveloperRole).checked).toBe(true)
+    fireEvent.click(screen.getByLabelText(en.compatReasoningEffort))
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(mutate).toHaveBeenCalled() })
+    expect(firstMutate(mutate).ops).toEqual([{
+      op: 'set',
+      path: ['providers', 'acme-gateway', 'compat'],
+      value: { supportsDeveloperRole: false, supportsReasoningEffort: false },
+    }])
+  })
+
+  it('removes the whole compat dict when the last override is withdrawn', async () => {
+    const { mutate } = await mountSection({
+      providers: {
+        'acme-gateway': {
+          api: 'openai-completions',
+          baseURL: 'https://acme.test/v1',
+          compat: { supportsDeveloperRole: false, supportsReasoningEffort: false },
+        },
+      },
+      declaredRoutes: ['acme-gateway'],
+    })
+    openEditor('acme-gateway')
+
+    fireEvent.click(screen.getByLabelText(en.compatDeveloperRole))
+    fireEvent.click(screen.getByLabelText(en.compatReasoningEffort))
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(mutate).toHaveBeenCalled() })
+    // An empty dict states nothing, so withdrawal deletes the field rather
+    // than storing an empty object settings.yaml would echo back.
+    expect(firstMutate(mutate).ops).toEqual([
+      { op: 'unset', path: ['providers', 'acme-gateway', 'compat'] },
+    ])
+  })
+
+  it('shows the role switch alone on a responses-protocol route', async () => {
+    await mountSection({
+      providers: { 'acme-responses': { api: 'openai-responses', baseURL: 'https://acme.test/v1' } },
+      declaredRoutes: ['acme-responses'],
+    })
+    openEditor('acme-responses')
+
+    expect(screen.queryByLabelText(en.compatDeveloperRole)).not.toBeNull()
+    expect(screen.queryByLabelText(en.compatReasoningEffort)).toBeNull()
   })
 })
 

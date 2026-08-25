@@ -91,6 +91,25 @@ export function protocolChoices(
   return list.list.map(entry => entry.value).filter((value): value is string => typeof value === 'string')
 }
 
+/** The route-level gateway-compatibility switches this page offers. */
+export type RouteCompatField = 'supportsDeveloperRole' | 'supportsReasoningEffort'
+
+/**
+ * Whether one offered switch applies to a route's wire protocol, mirroring
+ * llm-pi-ai's own gate table: `supportsDeveloperRole` travels on completions
+ * and the three Responses protocols, `supportsReasoningEffort` on completions
+ * alone. A route naming no protocol is a catalog route — its models each
+ * carry theirs — where the OpenAI-family models are the only readers of these
+ * switches and resolution skips the rest, so offering them stays honest.
+ * @param api - the route's protocol, when it names one.
+ * @param field - the switch being considered.
+ * @returns whether the route can carry that switch.
+ */
+export function compatApplies(api: string | undefined, field: RouteCompatField): boolean {
+  if (field === 'supportsReasoningEffort') return api === 'openai-completions'
+  return api === undefined || api === 'openai-completions' || api.endsWith('-responses')
+}
+
 /** The credential reference a resolved profile names (its `apiKeyEnv` field). */
 function apiKeyEnvOf(
   namespace: SettingsNamespaceView | undefined,

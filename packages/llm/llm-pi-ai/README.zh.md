@@ -93,6 +93,8 @@ profile 的 `models` 列表是*替换*该路由已安装 catalog，而不是扩�
 
 条目还可以为这一个模型命名默认档位（`reasoning`，与路由字段同一取值集合）。它只对这个模型胜过路由的 `reasoning`，而自带档位的请求又胜过两者。描述时只有该模型确实支持这一级别才会把它报告为模型的 `defaultEffort`，因此编辑档位后遗留的值会退化为「无默认」，而不是让 catalog 失败。
 
+声明档位同样会让手工声明的模型变为具备推理能力，而这正是激活下一节那些网关相关请求形状的原因：对无法识别的端点，推理模型的系统提示词会以 `developer` 角色发出，除非路由设置了 `compat.supportsDeveloperRole: false`；档位本身则以 `reasoning_effort` 字段发送，除非设置了 `supportsReasoningEffort: false` 或适用其他 `thinkingFormat`。会拒绝其中任一形状的网关，需要在声明档位的同时写明这些覆盖项，而不是靠它的 400 来发现。
+
 ### 协议兼容开关
 
 pi-ai 依据提供方 id 与 baseURL 决定每个请求的形状：系统提示词由哪个角色承载、输出上限写在哪个字段、思考级别如何传输。私有网关的 URL 什么也说明不了，而对于 pi-ai 无法识别的端点，其检测会当作 OpenAI 本身来回答——推理模型的系统提示词以 `developer` 发出、输出上限写作 `max_completion_tokens`、思考级别只发一个裸的 `reasoning_effort`——而多数 OpenAI 兼容网关至少会拒绝其中之一。因此 `compat` 既可配置在路由上（作为其模型的默认值），也可按模型配置（逐字段胜出），解析顺序为模型 → 路由 → 已安装 catalog 条目 → pi-ai 自身的检测；路由级开关会为每个读取它的模型遮蔽 catalog 条目的值，而且除了重述其值，没有任何写法能把某个字段交还给 catalog。
