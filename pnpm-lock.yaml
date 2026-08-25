@@ -5884,6 +5884,27 @@ importers:
         specifier: workspace:^
         version: link:../../interaction/user-questions
 
+  packages/plugin/dsh-plugin-toggle:
+    dependencies:
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+
+  packages/plugin/dsh-vision-bridge:
+    dependencies:
+      '@deepseek-ai/dsh-llm':
+        specifier: '*'
+        version: link:../../llm/llm
+      '@deepseek-ai/dsh-settings':
+        specifier: '*'
+        version: link:../../settings/settings
+      '@deepseek-ai/dsh-tools':
+        specifier: '*'
+        version: link:../../core/tools
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+
   packages/preset/agent-presets:
     dependencies:
       '@deepseek-ai/schemastery':
