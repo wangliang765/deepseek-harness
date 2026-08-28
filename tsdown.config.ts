@@ -16,7 +16,15 @@ function isBuildFaceClient(value: unknown): boolean {
 export default defineConfig(({ env }) => {
   const client = isBuildFaceClient(env?.DSH_BUILD_FACE)
   return {
-    workspace: ['vendor/*', 'packages/*/*', 'apps/cli'],
+    workspace: {
+      include: ['vendor/*', 'packages/*/*', 'apps/cli'],
+      // Plain-JS dsh plugins ship runnable `index.js` directly and have no
+      // TypeScript project: `tsc -b` emits no `lib/types` for them, so the
+      // root host entry glob has nothing to bundle. Excluding them here keeps
+      // the workspace build a no-op they can opt into with a package-local
+      // tsdown.config when one of them grows a build.
+      exclude: ['packages/plugin/dsh-plugin-toggle', 'packages/plugin/dsh-vision-bridge'],
+    },
     entry: client ? '' : ['lib/types/{index,invariant,startup}.js'],
     outDir: 'lib',
     format: ['esm'],

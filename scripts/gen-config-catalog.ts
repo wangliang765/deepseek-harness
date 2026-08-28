@@ -596,6 +596,11 @@ export function collectConfigCatalog(scanRoot: string = root): CatalogEntry[] {
       // JavaScript at all — nothing to classify, no Config to catalog.
       continue
     }
+    if (globSync(`${dir}/src/index.ts`, { cwd: scanRoot }).length === 0) {
+      // A sourceless JS plugin (e.g. packages/plugin/*): no Config type to
+      // extract — its cordis.yml config is documented by its own README.
+      continue
+    }
     pkgDirByName.set(pkg, dir)
     manifests.push({ dir, pkg })
   }

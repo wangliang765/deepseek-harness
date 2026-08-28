@@ -8,13 +8,15 @@
  * @module dsh-client-ui-vision-bridge/client
  */
 
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: the settings shell's ctx.settingsScope Context merge.
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 // Type-only: the Plugins tab's SlotMap row for `settings.plugin.item`.
 import type {} from '@deepseek-ai/dsh-client-ui-settings-plugins/client'
+// Type-only: the renderer's ctx.slots Context merge.
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { VisionBridgeCard } from './VisionBridgeCard.tsx'
 import { VISION_BRIDGE_NS, VisionBridgeCardController } from './vision-bridge-controller.ts'
 import { en, zh, type VisionBridgeLocaleKey } from './locales.ts'

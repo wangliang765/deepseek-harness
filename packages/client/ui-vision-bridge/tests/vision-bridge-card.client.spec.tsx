@@ -5,7 +5,7 @@ import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
 import { VisionBridgeCard } from '../src/client/VisionBridgeCard.tsx'
 import type { VisionBridgeCardProps } from '../src/client/VisionBridgeCard.tsx'
 import type { VisionBridgeCardState } from '../src/client/vision-bridge-controller.ts'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-runtime/client'
+import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { en, type VisionBridgeLocaleKey } from '../src/client/locales.ts'
 
 afterEach(() => { cleanup() })

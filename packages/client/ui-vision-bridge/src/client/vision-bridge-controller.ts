@@ -7,7 +7,8 @@
  * @module dsh-client-ui-vision-bridge/vision-bridge-controller
  */
 
-import { createSnapshotStore, type SnapshotStore, type SettingsScope } from '@deepseek-ai/dsh-client-runtime/client'
+import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { SettingsScope } from '@deepseek-ai/dsh-client-ui-settings/client'
 
 /** Namespace of the delegation tool's settings section. */
 export const VISION_BRIDGE_NS = 'dsh-vision-bridge'

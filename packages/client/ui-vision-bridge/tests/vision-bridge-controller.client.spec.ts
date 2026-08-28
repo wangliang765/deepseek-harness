@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { VisionBridgeCardController, type VisionBridgeSettings } from '../src/client/vision-bridge-controller.ts'
-import type { SettingsScope, SettingsScopeSnapshot } from '@deepseek-ai/dsh-client-runtime/client'
+import type { SettingsScope, SettingsScopeSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
 
 /** A scope fixture over one mutable section, capturing writes. */
 function fakeScope(initial: Partial<VisionBridgeSettings> = {}, over: Partial<SettingsScopeSnapshot<VisionBridgeSettings>> = {}) {
@@ -19,6 +19,7 @@ function fakeScope(initial: Partial<VisionBridgeSettings> = {}, over: Partial<Se
   const scope: SettingsScope<VisionBridgeSettings> = {
     getSnapshot: () => snapshot,
     subscribe: () => () => {},
+    mutate: async () => {},
     set,
     unset,
   }

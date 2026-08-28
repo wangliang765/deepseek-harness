@@ -15,7 +15,7 @@
       "path": "../locale"
     },
     {
-      "path": "../runtime"
+      "path": "../store"
     },
     {
       "path": "../ui-settings"
@@ -28,6 +28,9 @@
     },
     {
       "path": "../ui-settings-plugins"
+    },
+    {
+      "path": "../ui-renderer"
     }
   ]
 }
