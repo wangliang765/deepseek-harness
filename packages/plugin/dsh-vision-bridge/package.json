@@ -1,6 +1,6 @@
 {
-  "name": "dsh-vision-bridge",
-  "version": "0.1.0",
+  "name": "@deepseek-ai/dsh-vision-bridge",
+  "version": "0.1.2-alpha.1",
   "description": "DeepSeek Harness tool plugin: analyze_image sends one image file to a configured vision-capable route and returns a text conclusion, giving text-only models eyes without image blocks entering their session",
   "type": "module",
   "main": "index.js",
